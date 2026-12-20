@@ -149,8 +149,12 @@ void draw_options()
 {
     RecorderSettings &settings = RecorderSettingsStore::current();
     ImGui::Checkbox("Messages over the sim", &settings.screen_messages);
-    ImGui::SameLine();
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("Started, stopped, marker, label: for a few seconds over the sim.");
     ImGui::Checkbox("REC over the sim", &settings.rec_badge);
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("\"REC 01:23 label\" over the sim for as long as a recording runs.");
+    ImGui::Spacing();
 
     ImGui::TextUnformatted("Text size");
     ImGui::SameLine();
@@ -169,7 +173,7 @@ void draw_options()
     }
 }
 
-void draw_contents()
+void draw_main()
 {
     draw_config_choice();
     ImGui::Separator();
@@ -178,8 +182,23 @@ void draw_contents()
     ImGui::Separator();
     draw_recording();
     draw_labels();
-    ImGui::Separator();
-    draw_options();
+}
+
+void draw_contents()
+{
+    if (!ImGui::BeginTabBar("##recorder_tabs"))
+        return;
+    if (ImGui::BeginTabItem("Main"))
+    {
+        draw_main();
+        ImGui::EndTabItem();
+    }
+    if (ImGui::BeginTabItem("Settings"))
+    {
+        draw_options();
+        ImGui::EndTabItem();
+    }
+    ImGui::EndTabBar();
 }
 } // namespace
 
