@@ -1,0 +1,115 @@
+name: release
+
+# Starts only on a version tag (`make release VERSION=x.y.z`): builds macOS (universal) and
+# Windows, runs the unit tests on both compilers and publishes one ZIP as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            sdk
+            vendor
+          key: deps-${{ runner.os }}-${{ hashFiles('tools/fetch_dependencies.sh') }}
+
+      - name: Fetch dependencies
+        run: bash tools/fetch_dependencies.sh
+
+      - name: Build (universal)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON -Wno-dev
+          cmake --build build --parallel
+
+      - name: Unit tests
+        run: ./build/xp_dataref_recorder_tests
+
+      - name: Sign
+        run: codesign --force --deep --sign - build/xp_dataref_recorder.xpl
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xpl-macos
+          path: build/xp_dataref_recorder.xpl
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch dependencies
+        shell: bash
+        run: bash tools/fetch_dependencies.sh
+
+      - name: Build
+        shell: bash
+        run: |
+          cmake -B build -A x64 -Wno-dev -DRELEASE=ON
+          cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        shell: bash
+        run: ./build/Release/xp_dataref_recorder_tests.exe
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xpl-windows
+          path: build/Release/xp_dataref_recorder.xpl
+          if-no-files-found: error
+
+  release:
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          file=$(tr -d '[:space:]' < VERSION.txt)
+          if [ "$version" != "$file" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match VERSION.txt ($file)" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: xpl-macos
+          path: dist/macos
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: xpl-windows
+          path: dist/windows
+
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          name="xp_dataref_recorder-${{ steps.version.outputs.version }}"
+          stage="dist/xp_dataref_recorder"
+          mkdir -p "$stage/mac_x64" "$stage/win_x64" "$stage/configs"
+          cp dist/macos/xp_dataref_recorder.xpl   "$stage/mac_x64/"
+          cp dist/windows/xp_dataref_recorder.xpl "$stage/win_x64/"
+          cp configs/*.json "$stage/configs/"
+          cp README.md LICENSE THIRD-PARTY-NOTICES.md "$stage/"
+          (cd dist && zip -qr "$name.zip" xp_dataref_recorder)
+          unzip -l "dist/$name.zip"
+          echo "zip=dist/$name.zip" >> "$GITHUB_OUTPUT"
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Welly's Dataref Recorder ${{ steps.version.outputs.version }}
+          files: ${{ steps.package.outputs.zip }}
+          generate_release_notes: true

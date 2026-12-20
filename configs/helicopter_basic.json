@@ -1,0 +1,45 @@
+{
+  "name": "helicopter_basic",
+  "description": "Laminar default datarefs of a helicopter: controls as the flight model sees them, attitude, rates, speeds, rotor and engine, wind and mass. A starting point: copy it to Output/preferences/xp_dataref_recorder/ under a new name and add what the question needs.",
+  "rate_hz": 0,
+  "labels": {
+    "column": "label",
+    "values": ["none", "hover", "climb", "descent", "cruise", "approach", "test"]
+  },
+  "metadata": [
+    { "key": "acf_icao", "dataref": "sim/aircraft/view/acf_ICAO", "type": "bytes" }
+  ],
+  "columns": [
+    { "column": "cyclic_pitch",     "dataref": "sim/cockpit2/controls/yoke_pitch_ratio" },
+    { "column": "cyclic_roll",      "dataref": "sim/cockpit2/controls/yoke_roll_ratio" },
+    { "column": "pedal",            "dataref": "sim/cockpit2/controls/yoke_heading_ratio" },
+    { "column": "total_pitch",      "dataref": "sim/cockpit2/controls/total_pitch_ratio" },
+    { "column": "total_roll",       "dataref": "sim/cockpit2/controls/total_roll_ratio" },
+    { "column": "total_yaw",        "dataref": "sim/cockpit2/controls/total_heading_ratio" },
+    { "column": "blade_pitch_deg",  "dataref": "sim/flightmodel2/engines/prop_pitch_deg", "index": 0, "precision": 3 },
+    { "column": "throttle",         "dataref": "sim/cockpit2/engine/actuators/throttle_ratio", "index": 0, "precision": 3 },
+
+    { "column": "pitch_deg",        "dataref": "sim/flightmodel/position/theta", "precision": 3 },
+    { "column": "roll_deg",         "dataref": "sim/flightmodel/position/phi", "precision": 3 },
+    { "column": "heading_deg",      "dataref": "sim/flightmodel/position/psi", "precision": 3 },
+    { "column": "roll_rate_deg_s",  "dataref": "sim/flightmodel/position/P", "precision": 3 },
+    { "column": "pitch_rate_deg_s", "dataref": "sim/flightmodel/position/Q", "precision": 3 },
+    { "column": "yaw_rate_deg_s",   "dataref": "sim/flightmodel/position/R", "precision": 3 },
+    { "column": "sideslip_deg",     "dataref": "sim/flightmodel/position/beta", "precision": 3 },
+
+    { "column": "ias_kt",           "dataref": "sim/flightmodel/position/indicated_airspeed", "precision": 2 },
+    { "column": "vs_ms",            "dataref": "sim/flightmodel/position/vh_ind", "precision": 3 },
+    { "column": "agl_m",            "dataref": "sim/flightmodel/position/y_agl", "precision": 2 },
+    { "column": "msl_m",            "dataref": "sim/flightmodel/position/elevation", "precision": 2 },
+    { "column": "local_vx_ms",      "dataref": "sim/flightmodel/position/local_vx", "precision": 3 },
+    { "column": "local_vz_ms",      "dataref": "sim/flightmodel/position/local_vz", "precision": 3 },
+
+    { "column": "rotor_rpm",        "dataref": "sim/cockpit2/engine/indicators/prop_speed_rpm", "index": 0, "precision": 1 },
+    { "column": "engine_rpm",       "dataref": "sim/cockpit2/engine/indicators/engine_speed_rpm", "index": 0, "precision": 1 },
+    { "column": "torque_nm",        "dataref": "sim/cockpit2/engine/indicators/torque_n_mtr", "index": 0, "precision": 1 },
+
+    { "column": "wind_speed_ms",    "dataref": "sim/weather/aircraft/wind_now_speed_msc", "precision": 2 },
+    { "column": "wind_dir_deg",     "dataref": "sim/weather/aircraft/wind_now_direction_degt", "precision": 1 },
+    { "column": "total_weight_kg",  "dataref": "sim/flightmodel/weight/m_total", "precision": 1 }
+  ]
+}

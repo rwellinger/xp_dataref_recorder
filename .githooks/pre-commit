@@ -1,0 +1,30 @@
+#!/bin/sh
+# Refuses a commit whose staged C++ is not clang-formatted. Enabled by `make hooks`
+# (part of `make setup`). Checks the staged content, not the working tree, so a file
+# formatted after `git add` is not waved through.
+#
+# Bypass for an emergency: git commit --no-verify
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- 'src/*.cpp' 'src/*.hpp' 'tests/*.cpp' 'tests/*.hpp')
+[ -z "$files" ] && exit 0
+
+if ! command -v clang-format >/dev/null 2>&1; then
+    echo "pre-commit: clang-format not found, format check skipped (brew install llvm)" >&2
+    exit 0
+fi
+
+unformatted=""
+for file in $files; do
+    if ! git show ":$file" | clang-format --dry-run -Werror --assume-filename="$file" >/dev/null 2>&1; then
+        unformatted="$unformatted $file"
+    fi
+done
+
+if [ -n "$unformatted" ]; then
+    echo "pre-commit: not clang-formatted:" >&2
+    for file in $unformatted; do
+        echo "  $file" >&2
+    done
+    echo "Run 'make format', add the files again, then commit." >&2
+    exit 1
+fi

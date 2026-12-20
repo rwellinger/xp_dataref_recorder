@@ -1,0 +1,53 @@
+# Build output (created by cmake / make build|lint|sanitize)
+build/
+build-lint/
+build-sanitize/
+
+# X-Plane SDK headers (downloaded by setup.sh)
+sdk/
+
+# Vendor dependencies (downloaded by setup.sh)
+vendor/
+
+# macOS
+.DS_Store
+.cache/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Visual Studio / MSVC
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+.vs/
+*.pdb
+*.ilk
+*.exp
+*.lib
+# (but not sdk/Libraries/Win/*.lib — those are excluded via sdk/ already)
+
+# VS Code
+.vscode/
+
+# CLion / CMake
+.idea/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+
+# Claude Code
+.claude/
+references/
+__pycache__/
+
+# Packaged releases: assembled from the build, which is not in the repository.
+dist/
+
+# A convenience symlink to X-Plane's Output directory, per machine and absolute.
+# It was committed by accident and made a git checkout fail silently — after which a
+# measurement build ran on the wrong commit.
+# No trailing slash: git stores a symlink as a file, and "testdata/" matches directories only.
+/testdata
