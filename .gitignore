@@ -51,3 +51,6 @@ dist/
 # measurement build ran on the wrong commit.
 # No trailing slash: git stores a symlink as a file, and "testdata/" matches directories only.
 /testdata
+
+# Local symlink to the recordings in X-Plane's Output folder
+/logs

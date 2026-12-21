@@ -10,8 +10,12 @@ data, that plugin is simply not loaded, and the recorder records the same datare
 
 ## Install
 
-Copy the `xp_dataref_recorder` folder into `<X-Plane 12>/Resources/plugins/`. On macOS clear
-the quarantine flag of a downloaded ZIP:
+One ZIP serves macOS (Apple Silicon and Intel), Windows and Linux (x86_64, Ubuntu 22.04 or
+newer). The Linux build passes the unit tests but has not been tried in the sim; reports are
+welcome.
+
+Copy the `xp_dataref_recorder` folder into `<X-Plane 12>/Resources/plugins/`. On macOS clear the
+quarantine flag of a downloaded ZIP:
 
     xattr -dr com.apple.quarantine "<X-Plane 12>/Resources/plugins/xp_dataref_recorder"
 

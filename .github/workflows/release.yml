@@ -1,10 +1,12 @@
 name: release
 
-# Starts only on a version tag (`make release VERSION=x.y.z`): builds macOS (universal) and
-# Windows, runs the unit tests on both compilers and publishes one ZIP as a GitHub release.
+# On a version tag (`make release VERSION=x.y.z`): builds macOS (universal), Linux and Windows,
+# runs the unit tests on all three compilers and publishes one ZIP as a GitHub release.
+# Started by hand (`gh workflow run release.yml`) it is a rehearsal: build and test, no release.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 jobs:
   build-macos:
@@ -39,6 +41,43 @@ jobs:
           path: build/xp_dataref_recorder.xpl
           if-no-files-found: error
 
+  build-linux:
+    runs-on: ubuntu-24.04
+    # The glibc and libstdc++ of the build are the oldest the plugin loads with: built on 24.04
+    # it would refuse to load on 22.04.
+    container: ubuntu:22.04
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update -q
+          apt-get install -y --no-install-recommends build-essential ca-certificates cmake curl git libgl-dev unzip
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            sdk
+            vendor
+          key: deps-${{ runner.os }}-${{ hashFiles('tools/fetch_dependencies.sh') }}
+
+      - name: Fetch dependencies
+        run: bash tools/fetch_dependencies.sh
+
+      - name: Build
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DRELEASE=ON -Wno-dev
+          cmake --build build --parallel
+
+      - name: Unit tests
+        run: ./build/xp_dataref_recorder_tests
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: xpl-linux
+          path: build/xp_dataref_recorder.xpl
+          if-no-files-found: error
+
   build-windows:
     runs-on: windows-latest
     steps:
@@ -65,7 +104,8 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-macos, build-linux, build-windows]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -90,6 +130,11 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
+          name: xpl-linux
+          path: dist/linux
+
+      - uses: actions/download-artifact@v8
+        with:
           name: xpl-windows
           path: dist/windows
 
@@ -99,8 +144,9 @@ jobs:
           set -euo pipefail
           name="xp_dataref_recorder-${{ steps.version.outputs.version }}"
           stage="dist/xp_dataref_recorder"
-          mkdir -p "$stage/mac_x64" "$stage/win_x64" "$stage/configs"
+          mkdir -p "$stage/mac_x64" "$stage/lin_x64" "$stage/win_x64" "$stage/configs"
           cp dist/macos/xp_dataref_recorder.xpl   "$stage/mac_x64/"
+          cp dist/linux/xp_dataref_recorder.xpl   "$stage/lin_x64/"
           cp dist/windows/xp_dataref_recorder.xpl "$stage/win_x64/"
           cp configs/*.json "$stage/configs/"
           cp README.md LICENSE THIRD-PARTY-NOTICES.md "$stage/"
