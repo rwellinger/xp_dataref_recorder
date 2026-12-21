@@ -104,7 +104,7 @@ dist: build
 	@xattr -cr "$(DIST_STAGE)/mac_x64/xp_dataref_recorder.xpl" 2>/dev/null || true
 	@codesign --force --deep --sign - "$(DIST_STAGE)/mac_x64/xp_dataref_recorder.xpl"
 	@cp configs/*.json "$(DIST_STAGE)/configs/"
-	@cp LICENSE THIRD-PARTY-NOTICES.md README.md "dist/$(DIST_NAME)/"
+	@cp LICENSE THIRD-PARTY-NOTICES.md README.md RELEASE.md "dist/$(DIST_NAME)/"
 	@cd dist && zip -qr "$(DIST_NAME).zip" "$(DIST_NAME)"
 	@rm -rf "dist/$(DIST_NAME)"
 	@echo "  dist/$(DIST_NAME).zip"

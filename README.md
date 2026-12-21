@@ -21,6 +21,8 @@ quarantine flag of a downloaded ZIP:
 
 Building from source: `make setup`, `make build`, `make test`, `make install`.
 
+What changed in each version: [`RELEASE.md`](RELEASE.md).
+
 ## Use
 
 **Plugins > Dataref Recorder > Recorder** opens the window: choose a config, check that its

@@ -149,7 +149,7 @@ jobs:
           cp dist/linux/xp_dataref_recorder.xpl   "$stage/lin_x64/"
           cp dist/windows/xp_dataref_recorder.xpl "$stage/win_x64/"
           cp configs/*.json "$stage/configs/"
-          cp README.md LICENSE THIRD-PARTY-NOTICES.md "$stage/"
+          cp README.md RELEASE.md LICENSE THIRD-PARTY-NOTICES.md "$stage/"
           (cd dist && zip -qr "$name.zip" xp_dataref_recorder)
           unzip -l "dist/$name.zip"
           echo "zip=dist/$name.zip" >> "$GITHUB_OUTPUT"
@@ -158,4 +158,5 @@ jobs:
         with:
           name: Welly's Dataref Recorder ${{ steps.version.outputs.version }}
           files: ${{ steps.package.outputs.zip }}
+          body_path: RELEASE.md
           generate_release_notes: true
